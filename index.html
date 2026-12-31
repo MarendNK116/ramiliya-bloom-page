@@ -2,55 +2,43 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Для Рамили</title>
 <style>
+:root{color-scheme:dark;--bg:#000;--red:#d5002f;--pink:#ff3b62;--text:#fff;--dim:#999;--ok:#4ade80}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#09090d;color:#fcebf3;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-body{min-height:100svh;display:grid;place-items:center;overflow-x:hidden;background:radial-gradient(ellipse at 50% 30%,#291321 0%,#100c14 43%,#09090d 75%)}
-main{width:min(94vw,540px);padding:28px 0 34px;text-align:center}
-.eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#db9ab9}
-h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(34px,8vw,56px);margin:10px 0 5px}
-.sub{color:#c6a9b9;font-size:15px;margin:0 0 22px}
-.stage{position:relative;overflow:hidden;border:1px solid #583247;border-radius:22px;background:#08090b;box-shadow:0 16px 70px #0008,0 0 35px #b72b6420;aspect-ratio:9/13}
-video{position:absolute;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .5s}
-.stage.playing video,.stage.finished video{opacity:1}
-.cover{position:absolute;inset:0;display:grid;place-content:center;gap:14px;color:#d19bb4;transition:opacity .4s;pointer-events:none}
-.cover span:first-child{font-family:Georgia,serif;font-size:58px;color:#ed78ab;text-shadow:0 0 30px #df397e80}
-.cover span:last-child{font-size:13px;letter-spacing:.12em}
-.stage.playing .cover,.stage.finished .cover{opacity:0}
-button{border:0;border-radius:999px;padding:15px 28px;background:linear-gradient(110deg,#f49cc3,#e65495);color:#260d1b;font:600 16px system-ui;cursor:pointer;box-shadow:0 5px 25px #e6539638;margin-top:22px;min-width:215px}
-button:hover{filter:brightness(1.1)}
-button:focus-visible{outline:2px solid #fff;outline-offset:4px}
-.progress{height:3px;background:#3e2634;border-radius:8px;overflow:hidden;margin:15px auto 0;width:75%}
-.bar{height:100%;width:0;background:#f18cb9}
-@media(min-height:850px){.stage{max-height:62vh;aspect-ratio:9/13;width:auto;max-width:100%;margin:auto}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:15px ui-monospace,Menlo,Consolas,monospace}
+#intro{min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px;max-width:430px;margin:auto;cursor:pointer}
+p{margin:0}.s{color:var(--pink)}b{color:var(--ok)}i{margin-top:14px}
+button{align-self:flex-start;margin-top:10px;padding:16px 28px;background:var(--red);color:var(--text);border:1px solid var(--pink);border-radius:0;font:bold 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;cursor:pointer}
+button:hover{background:#ef0039}button:focus-visible{outline:2px solid white;outline-offset:4px}
+small{color:var(--dim)}
+#player{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:10px}
+video{display:block;width:min(100%,720px);height:min(84svh,1280px);object-fit:contain}
+#player button{align-self:center;margin:0}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main>
-<div class="eyebrow">Личное послание</div>
-<h1>Для Рамили</h1>
-<p class="sub">Я тебя люблю, Рамиля</p>
-<div class="stage" id="stage">
-<video id="rose" playsinline preload="auto" muted><source src="./rose.mp4" type="video/mp4"></video>
-<div class="cover" aria-hidden="true"><span>❀</span><span>Роза ждёт запуска</span></div>
+<div id="intro">
+ <div><p class="s">[system] Initializing rose.PROTOCOL_v2.0...</p><p>[status] <b>READY</b></p></div>
+ <i>&gt; Секретное сообщение для тебя, открой его</i>
+ <button id="start" type="button">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+ <small>(или просто нажми в любом месте)</small>
 </div>
-<button id="start" type="button">Начать процесс</button>
-<div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
-<p id="status" role="status" style="font-size:12px;color:#c6a9b9;min-height:18px"></p>
-</main>
+<section id="player" hidden>
+ <video id="rose" playsinline preload="auto" muted><source src="./rose.mp4" type="video/mp4"></video>
+ <button id="again" type="button">↻ ЗАПУСТИТЬ СНОВА</button>
+ <p id="status" role="status"></p>
+</section>
 <script>
-const video=document.getElementById('rose'),stage=document.getElementById('stage'),button=document.getElementById('start'),bar=document.getElementById('bar'),status=document.getElementById('status');
-button.addEventListener('click',async()=>{
- if(!video.paused){video.pause();button.textContent='Продолжить';return}
- if(video.ended||video.currentTime===0){video.currentTime=0}
- try{await video.play();stage.className='stage playing';button.textContent='Пауза';status.textContent=''}catch(e){status.textContent='Не удалось запустить видео. Попробуй ещё раз.'}
-});
-video.addEventListener('timeupdate',()=>{if(video.duration)bar.style.width=(100*video.currentTime/video.duration)+'%'});
-video.addEventListener('ended',()=>{stage.className='stage finished';button.textContent='Запустить снова';bar.style.width='100%'});
-video.addEventListener('error',()=>{status.textContent='Видео не загрузилось. Обнови страницу.'});
+const intro=document.getElementById('intro'),player=document.getElementById('player'),video=document.getElementById('rose'),status=document.getElementById('status');
+async function show(){
+ intro.hidden=true;player.hidden=false;video.currentTime=0;
+ try{await video.play();status.textContent=''}catch(e){status.textContent='Нажми «Запустить снова», чтобы включить видео.'}
+}
+intro.addEventListener('click',show);
+document.getElementById('again').addEventListener('click',show);
 </script>
 </body>
 </html>
